@@ -1,0 +1,67 @@
+/* Cyber Lab Aesthetic */
+body {
+    background-color: #1a1d23;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.btn-info {
+    background-color: #00bcd4;
+    border-color: #00bcd4;
+    color: #111;
+}
+
+.btn-info:hover {
+    background-color: #26c6da;
+    border-color: #26c6da;
+    color: #000;
+}
+
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+.opacity-75 {
+    opacity: 0.75;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* Dropdown dark theme fix */
+.dropdown-menu-dark {
+    background-color: #2a2e35;
+}
+
+.dropdown-menu-dark .dropdown-item:hover {
+    background-color: #3a3f47;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a1d23;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
