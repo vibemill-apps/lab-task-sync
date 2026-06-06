@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robotics Lab Task Checklist</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-dark text-light">
+    <div class="container py-4">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3">
+                <span class="text-info">🤖</span> Robotics Lab Task Checklist
+            </h1>
+            <div>
+                <span class="badge bg-info text-dark">Hardware State Sync</span>
+            </div>
+        </header>
+
+        <!-- Add Task Form -->
+        <div class="card bg-secondary border-0 mb-4">
+            <div class="card-body">
+                <form action="/add" method="POST" class="row g-2">
+                    <div class="col-md-4">
+                        <input type="text" name="title" class="form-control bg-dark text-light border-secondary" placeholder="Task title *" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="description" class="form-control bg-dark text-light border-secondary" placeholder="Description (optional)">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="text" name="assignee" class="form-control bg-dark text-light border-secondary" placeholder="Assignee">
+                    </div>
+                    <div class="col-md-2">
+                        <select name="hardware_state" class="form-select bg-dark text-light border-secondary">
+                            <option value="available">🟢 Available</option>
+                            <option value="in_use">🔴 In Use</option>
+                            <option value="broken">⚙️ Broken</option>
+                            <option value="reserved">📅 Reserved</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-info w-100">+</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Filter & Sort -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="btn-group">
+                <a href="?filter=all" class="btn btn-sm {{ 'btn-info' if current_filter == 'all' else 'btn-secondary' }}">All</a>
+                <a href="?filter=pending" class="btn btn-sm {{ 'btn-info' if current_filter == 'pending' else 'btn-secondary' }}">Pending</a>
+                <a href="?filter=in_progress" class="btn btn-sm {{ 'btn-info' if current_filter == 'in_progress' else 'btn-secondary' }}">In Progress</a>
+                <a href="?filter=done" class="btn btn-sm {{ 'btn-info' if current_filter == 'done' else 'btn-secondary' }}">Done</a>
+                <a href="?filter=hardware_in_use" class="btn btn-sm {{ 'btn-info' if current_filter == 'hardware_in_use' else 'btn-secondary' }}">H/W In Use</a>
+            </div>
+            <div>
+                <span class="text-muted small me-2">Sort:</span>
+                <a href="?sort=created" class="btn btn-sm {{ 'btn-info' if current_sort == 'created' else 'btn-outline-secondary' }}">Newest</a>
+                <a href="?sort=title" class="btn btn-sm {{ 'btn-info' if current_sort == 'title' else 'btn-outline-secondary' }}">Title</a>
+            </div>
+        </div>
+
+        <!-- Task List -->
+        {% if tasks %}
+        <div class="row">
+            {% for task in tasks %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card bg-secondary border-0 h-100 {{ 'opacity-75' if task.status == 'done' }}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="card-title mb-1 {{ 'text-decoration-line-through text-muted' if task.status == 'done' }}">
+                                {{ task.title }}
+                            </h5>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    H/W
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" href="/update_hardware/{{ task.id }}/available">🟢 Available</a></li>
+                                    <li><a class="dropdown-item" href="/update_hardware/{{ task.id }}/in_use">🔴 In Use</a></li>
+                                    <li><a class="dropdown-item" href="/update_hardware/{{ task.id }}/broken">⚙️ Broken</a></li>
+                                    <li><a class="dropdown-item" href="/update_hardware/{{ task.id }}/reserved">📅 Reserved</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        {% if task.description %}
+                        <p class="card-text small text-muted mt-1">{{ task.description }}</p>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <div>
+                                {% if task.assignee %}
+                                <span class="badge bg-info text-dark me-1">{{ task.assignee }}</span>
+                                {% endif %}
+                                <span class="badge bg-{{ 'success' if task.hardware_state == 'available' else 'danger' if task.hardware_state == 'in_use' else 'warning' if task.hardware_state == 'broken' else 'secondary' }}">
+                                    {{ task.hardware_state.replace('_',' ') }}
+                                </span>
+                            </div>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/toggle_status/{{ task.id }}" class="btn btn-{{ 'success' if task.status != 'done' else 'secondary' }}" title="Toggle status">
+                                    {% if task.status == 'pending' %}⬜{% elif task.status == 'in_progress' %}⏳{% else %}✅{% endif %}
+                                </a>
+                                <a href="/edit/{{ task.id }}" class="btn btn-outline-info" title="Edit">✏️</a>
+                                <a href="/delete/{{ task.id }}" class="btn btn-outline-danger" onclick="return confirm('Delete this task?')" title="Delete">🗑️</a>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-2">
+                            {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}
+                            {% if task.completed_at %}
+                            | ✅ {{ task.completed_at.strftime('%Y-%m-%d %H:%M') }}
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No tasks yet. Add your first robotics lab task above!
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
